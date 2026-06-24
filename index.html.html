@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 영상 · 이미지 도구 모음</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.09);
+    --border-hover: rgba(0,0,0,0.18);
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --text-muted: #9a9a9a;
+    --radius-md: 8px;
+    --radius-lg: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141414;
+      --surface: #1e1e1e;
+      --border: rgba(255,255,255,0.09);
+      --border-hover: rgba(255,255,255,0.2);
+      --text-primary: #f0f0f0;
+      --text-secondary: #a0a0a0;
+      --text-muted: #666;
+    }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .site-header h1 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .site-header span {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Layout */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Search */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 2.5rem;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  #search {
+    width: 100%;
+    height: 46px;
+    padding: 0 1rem 0 42px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  #search:focus { border-color: var(--border-hover); }
+  #search::placeholder { color: var(--text-muted); }
+
+  /* Section */
+  .section { margin-bottom: 2.5rem; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .section-line {
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+  }
+  .section-count {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s, transform 0.1s;
+    cursor: pointer;
+  }
+  .card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-1px);
+  }
+  .card:active { transform: translateY(0); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    flex-shrink: 0;
+    letter-spacing: -0.01em;
+  }
+  .card-meta { flex: 1; min-width: 0; }
+  .card-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 1px 7px;
+    border-radius: 99px;
+    margin-top: 2px;
+  }
+  .ext-btn {
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  /* Tag colors */
+  .tag-paid     { background: #FAECE7; color: #993C1D; }
+  .tag-freemium { background: #FAEEDA; color: #854F0B; }
+  .tag-free     { background: #EAF3DE; color: #3B6D11; }
+
+  @media (prefers-color-scheme: dark) {
+    .tag-paid     { background: #3a1a10; color: #f0907a; }
+    .tag-freemium { background: #382a10; color: #e8b86a; }
+    .tag-free     { background: #1a3010; color: #8fd06a; }
+  }
+
+  /* Logo colors */
+  .lc-purple { background: #EEEDFE; color: #3C3489; }
+  .lc-blue   { background: #E6F1FB; color: #0C447C; }
+  .lc-coral  { background: #FAECE7; color: #712B13; }
+  .lc-teal   { background: #E1F5EE; color: #085041; }
+  .lc-amber  { background: #FAEEDA; color: #633806; }
+  .lc-pink   { background: #FBEAF0; color: #72243E; }
+  .lc-green  { background: #EAF3DE; color: #27500A; }
+  .lc-gray   { background: #F1EFE8; color: #444441; }
+
+  @media (prefers-color-scheme: dark) {
+    .lc-purple { background: #26215C; color: #CECBF6; }
+    .lc-blue   { background: #042C53; color: #B5D4F4; }
+    .lc-coral  { background: #4A1B0C; color: #F5C4B3; }
+    .lc-teal   { background: #04342C; color: #9FE1CB; }
+    .lc-amber  { background: #412402; color: #FAC775; }
+    .lc-pink   { background: #4B1528; color: #F4C0D1; }
+    .lc-green  { background: #173404; color: #C0DD97; }
+    .lc-gray   { background: #2C2C2A; color: #D3D1C7; }
+  }
+
+  /* No result */
+  .no-result {
+    display: none;
+    padding: 3rem 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 2rem 0 0;
+    border-top: 0.5px solid var(--border);
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .site-header { padding: 1rem; }
+    .container { padding: 1.25rem 1rem 3rem; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>AI 영상 · 이미지 도구</h1>
+  <span>영상 제작자를 위한 AI 서비스 모음</span>
+</header>
+
+<main class="container">
+
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search" placeholder="서비스 검색..." oninput="filterCards(this.value)" autocomplete="off" />
+  </div>
+
+  <div id="all-sections">
+
+    <!-- 영상 생성 -->
+    <div class="section" data-section="video">
+      <div class="section-header">
+        <span class="section-label">영상 생성</span>
+        <div class="section-line"></div>
+        <span class="section-count" id="count-video"></span>
+      </div>
+      <div class="grid" id="grid-video">
+        <a class="card" href="https://runwayml.com" target="_blank" rel="noopener" data-name="runway 영상">
+          <div class="card-top">
+            <div class="logo lc-purple">R</div>
+            <div class="card-meta">
+              <div class="card-name">Runway</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">텍스트·이미지 → 영상, Gen-3 Alpha</p>
+        </a>
+        <a class="card" href="https://sora.com" target="_blank" rel="noopener" data-name="sora openai 영상">
+          <div class="card-top">
+            <div class="logo lc-gray">S</div>
+            <div class="card-meta">
+              <div class="card-name">Sora</div>
+              <span class="card-tag tag-paid">Paid</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">OpenAI의 고품질 영상 생성 모델</p>
+        </a>
+        <a class="card" href="https://kling.kuaishou.com" target="_blank" rel="noopener" data-name="kling ai 영상">
+          <div class="card-top">
+            <div class="logo lc-blue">K</div>
+            <div class="card-meta">
+              <div class="card-name">Kling AI</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">최대 2분 고해상도 영상 생성</p>
+        </a>
+        <a class="card" href="https://hailuoai.video" target="_blank" rel="noopener" data-name="hailuo minimax 영상">
+          <div class="card-top">
+            <div class="logo lc-teal">H</div>
+            <div class="card-meta">
+              <div class="card-name">Hailuo AI</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">MiniMax 기반, 자연스러운 모션</p>
+        </a>
+        <a class="card" href="https://www.pika.art" target="_blank" rel="noopener" data-name="pika 영상">
+          <div class="card-top">
+            <div class="logo lc-pink">P</div>
+            <div class="card-meta">
+              <div class="card-name">Pika</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">이미지 애니메이션·영상 편집</p>
+        </a>
+        <a class="card" href="https://lumalabs.ai/dream-machine" target="_blank" rel="noopener" data-name="luma dream machine 영상">
+          <div class="card-top">
+            <div class="logo lc-amber">L</div>
+            <div class="card-meta">
+              <div class="card-name">Luma Dream Machine</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">현실감 높은 영상·3D 생성</p>
+        </a>
+        <a class="card" href="https://seedance.bytedance.com" target="_blank" rel="noopener" data-name="seedance bytedance 영상">
+          <div class="card-top">
+            <div class="logo lc-green">S</div>
+            <div class="card-meta">
+              <div class="card-name">Seedance 2.0</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">ByteDance의 고품질 영상 생성 모델</p>
+        </a>
+      </div>
+    </div>
+
+    <!-- 이미지 생성 -->
+    <div class="section" data-section="image">
+      <div class="section-header">
+        <span class="section-label">이미지 생성</span>
+        <div class="section-line"></div>
+        <span class="section-count" id="count-image"></span>
+      </div>
+      <div class="grid" id="grid-image">
+        <a class="card" href="https://www.midjourney.com" target="_blank" rel="noopener" data-name="midjourney 이미지">
+          <div class="card-top">
+            <div class="logo lc-blue">M</div>
+            <div class="card-meta">
+              <div class="card-name">Midjourney</div>
+              <span class="card-tag tag-paid">Paid</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">고퀄리티 아트·광고 이미지 생성</p>
+        </a>
+        <a class="card" href="https://openai.com/dall-e-3" target="_blank" rel="noopener" data-name="dall-e dalle openai 이미지">
+          <div class="card-top">
+            <div class="logo lc-gray">D</div>
+            <div class="card-meta">
+              <div class="card-name">DALL·E 3</div>
+              <span class="card-tag tag-paid">Paid</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">텍스트 프롬프트 기반 이미지</p>
+        </a>
+        <a class="card" href="https://openai.com/gpt-image-1" target="_blank" rel="noopener" data-name="gpt image openai 이미지">
+          <div class="card-top">
+            <div class="logo lc-gray">G</div>
+            <div class="card-meta">
+              <div class="card-name">GPT-image-1</div>
+              <span class="card-tag tag-paid">Paid</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">OpenAI 최신 이미지 생성 모델</p>
+        </a>
+        <a class="card" href="https://stability.ai" target="_blank" rel="noopener" data-name="stable diffusion stability 이미지">
+          <div class="card-top">
+            <div class="logo lc-coral">S</div>
+            <div class="card-meta">
+              <div class="card-name">Stable Diffusion</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">오픈소스 기반, 커스터마이징 강점</p>
+        </a>
+        <a class="card" href="https://ideogram.ai" target="_blank" rel="noopener" data-name="ideogram 텍스트 이미지">
+          <div class="card-top">
+            <div class="logo lc-green">I</div>
+            <div class="card-meta">
+              <div class="card-name">Ideogram</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">이미지 내 텍스트 렌더링에 강함</p>
+        </a>
+        <a class="card" href="https://firefly.adobe.com" target="_blank" rel="noopener" data-name="adobe firefly 이미지">
+          <div class="card-top">
+            <div class="logo lc-amber">A</div>
+            <div class="card-meta">
+              <div class="card-name">Adobe Firefly</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">Adobe 생태계 연동, 상업적 사용 안전</p>
+        </a>
+        <a class="card" href="https://flux1.ai" target="_blank" rel="noopener" data-name="flux 이미지">
+          <div class="card-top">
+            <div class="logo lc-teal">F</div>
+            <div class="card-meta">
+              <div class="card-name">Flux</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">사실적·세밀한 이미지 생성</p>
+        </a>
+        <a class="card" href="https://nightcafe.studio" target="_blank" rel="noopener" data-name="nightcafe 이미지 아트">
+          <div class="card-top">
+            <div class="logo lc-purple">N</div>
+            <div class="card-meta">
+              <div class="card-name">NightCafe</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">다양한 스타일의 AI 아트 생성</p>
+        </a>
+        <a class="card" href="https://leonardo.ai" target="_blank" rel="noopener" data-name="leonardo ai 이미지">
+          <div class="card-top">
+            <div class="logo lc-pink">L</div>
+            <div class="card-meta">
+              <div class="card-name">Leonardo.ai</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">게임·광고용 고품질 이미지 생성</p>
+        </a>
+      </div>
+    </div>
+
+    <!-- 편집 보조 -->
+    <div class="section" data-section="edit">
+      <div class="section-header">
+        <span class="section-label">영상·이미지 편집 보조</span>
+        <div class="section-line"></div>
+        <span class="section-count" id="count-edit"></span>
+      </div>
+      <div class="grid" id="grid-edit">
+        <a class="card" href="https://www.topazlabs.com" target="_blank" rel="noopener" data-name="topaz 업스케일 노이즈">
+          <div class="card-top">
+            <div class="logo lc-purple">T</div>
+            <div class="card-meta">
+              <div class="card-name">Topaz Labs</div>
+              <span class="card-tag tag-paid">Paid</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">AI 업스케일·노이즈 제거·프레임 보간</p>
+        </a>
+        <a class="card" href="https://www.remove.bg" target="_blank" rel="noopener" data-name="배경제거 remove bg">
+          <div class="card-top">
+            <div class="logo lc-green">R</div>
+            <div class="card-meta">
+              <div class="card-name">Remove.bg</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">이미지 배경 자동 제거</p>
+        </a>
+        <a class="card" href="https://runwayml.com/ai-magic-tools" target="_blank" rel="noopener" data-name="runway inpaint 편집">
+          <div class="card-top">
+            <div class="logo lc-purple">R</div>
+            <div class="card-meta">
+              <div class="card-name">Runway Inpaint</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">영상 오브젝트 제거·배경 교체</p>
+        </a>
+        <a class="card" href="https://elevenlabs.io" target="_blank" rel="noopener" data-name="elevenlabs 음성 보이스">
+          <div class="card-top">
+            <div class="logo lc-coral">E</div>
+            <div class="card-meta">
+              <div class="card-name">ElevenLabs</div>
+              <span class="card-tag tag-freemium">Freemium</span>
+            </div>
+            <div class="ext-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+          </div>
+          <p class="card-desc">AI 보이스오버·더빙 생성</p>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="no-result" id="no-result">검색 결과가 없습니다.</p>
+
+  <footer class="footer">
+    <p>카드를 클릭하면 해당 서비스로 이동합니다</p>
+  </footer>
+
+</main>
+
+<script>
+  const sectionIds = ['video', 'image', 'edit'];
+
+  function updateCounts() {
+    sectionIds.forEach(id => {
+      const grid = document.getElementById('grid-' + id);
+      const visible = grid ? grid.querySelectorAll('.card:not(.hidden)').length : 0;
+      const el = document.getElementById('count-' + id);
+      if (el) el.textContent = visible + '개';
+    });
+  }
+
+  function filterCards(val) {
+    const q = val.toLowerCase().trim();
+    const cards = document.querySelectorAll('.card');
+    let totalVisible = 0;
+
+    cards.forEach(c => {
+      const text = (c.dataset.name || '') + ' ' +
+        (c.querySelector('.card-name')?.textContent || '') + ' ' +
+        (c.querySelector('.card-desc')?.textContent || '');
+      const match = !q || text.toLowerCase().includes(q);
+      c.classList.toggle('hidden', !match);
+      if (match) totalVisible++;
+    });
+
+    document.querySelectorAll('.section').forEach(sec => {
+      const visible = sec.querySelectorAll('.card:not(.hidden)').length;
+      sec.style.display = visible === 0 ? 'none' : '';
+    });
+
+    document.getElementById('no-result').style.display = totalVisible === 0 ? 'block' : 'none';
+    updateCounts();
+  }
+
+  updateCounts();
+</script>
+</body>
+</html>
